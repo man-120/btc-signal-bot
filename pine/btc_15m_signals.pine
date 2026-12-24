@@ -1,0 +1,57 @@
+//@version=6
+// همان قوانین ربات پایتون، فقط برای «دیدن» سیگنال‌ها روی چارت TradingView (پلن رایگان: یک اندیکاتور از دو اندیکاتور مجاز).
+// تایم‌فریم: ۱۵ دقیقه | نماد: BTCUSD یا BTCUSDT
+// توجه: ورود/خروج واقعی انجام نمی‌دهد. در پلن رایگان هشدار فنی (alert) روی اندیکاتور فعال نیست؛ سیگنال‌ها را از تلگرام بگیر.
+indicator("BTC 15m Pullback Signals (Paper Test)", overlay=true, max_labels_count=300)
+
+emaFastLen   = input.int(20,  "EMA fast",  minval=1)
+emaSlowLen   = input.int(50,  "EMA slow",  minval=1)
+emaTrendLen  = input.int(200, "EMA trend", minval=1)
+rsiLen       = input.int(14,  "RSI length", minval=1)
+rsiLookback  = input.int(8,   "RSI lookback (bars)", minval=1)
+longPullback = input.float(42, "Long: RSI went below")
+longTrigger  = input.float(45, "Long: RSI crosses above")
+shortPullback = input.float(58, "Short: RSI went above")
+shortTrigger  = input.float(55, "Short: RSI crosses below")
+atrLen       = input.int(14, "ATR length", minval=1)
+atrStopMult  = input.float(1.5, "Stop = ATR x", step=0.1)
+minAtrPct    = input.float(0.12, "Min ATR %")
+maxAtrPct    = input.float(1.5,  "Max ATR %")
+maxStopPct   = input.float(1.5,  "Max stop distance %")
+tp1R         = input.float(1.5, "TP1 (R)", step=0.1)
+tp2R         = input.float(3.0, "TP2 (R)", step=0.1)
+
+emaF = ta.ema(close, emaFastLen)
+emaS = ta.ema(close, emaSlowLen)
+emaT = ta.ema(close, emaTrendLen)
+rsiV = ta.rsi(close, rsiLen)
+atrV = ta.atr(atrLen)
+
+atrPct   = atrV / close * 100
+stopDist = atrStopMult * atrV
+volOk    = atrPct >= minAtrPct and atrPct <= maxAtrPct
+stopOk   = stopDist / close * 100 <= maxStopPct
+
+rsiMin = ta.lowest(rsiV, rsiLookback)
+rsiMax = ta.highest(rsiV, rsiLookback)
+
+longSig  = barstate.isconfirmed and volOk and stopOk and close > emaT and emaF > emaS and close > emaF and close > open and rsiMin < longPullback and rsiV[1] <= longTrigger and rsiV > longTrigger
+shortSig = barstate.isconfirmed and volOk and stopOk and close < emaT and emaF < emaS and close < emaF and close < open and rsiMax > shortPullback and rsiV[1] >= shortTrigger and rsiV < shortTrigger
+
+plot(emaF, "EMA fast",  color=color.new(color.aqua, 0), linewidth=1)
+plot(emaS, "EMA slow",  color=color.new(color.orange, 0), linewidth=1)
+plot(emaT, "EMA trend", color=color.new(color.gray, 0), linewidth=2)
+
+fmt(x) => str.tostring(x, "#")
+
+if longSig
+    label.new(bar_index, low, "LONG\nSL " + fmt(close - stopDist) + "\nTP1 " + fmt(close + tp1R * stopDist) + "\nTP2 " + fmt(close + tp2R * stopDist),
+         style=label.style_label_up, color=color.new(color.green, 10), textcolor=color.white, size=size.small)
+
+if shortSig
+    label.new(bar_index, high, "SHORT\nSL " + fmt(close + stopDist) + "\nTP1 " + fmt(close - tp1R * stopDist) + "\nTP2 " + fmt(close - tp2R * stopDist),
+         style=label.style_label_down, color=color.new(color.red, 10), textcolor=color.white, size=size.small)
+
+// برای پلن‌های پولی (وقتی هشدار فنی دارند):
+alertcondition(longSig,  "BTC long signal",  "BTC 15m LONG signal (paper test)")
+alertcondition(shortSig, "BTC short signal", "BTC 15m SHORT signal (paper test)")
