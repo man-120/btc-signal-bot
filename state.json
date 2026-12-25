@@ -1,9 +1,9 @@
 {
   "equity": 1000.0,
   "position": null,
-  "last_ts": 1798182000,
+  "last_ts": 1798183800,
   "cooldown_until_ts": 0,
-  "day": null,
+  "day": "2026-12-25",
   "day_start_equity": 1000.0,
   "day_losses": 0,
   "stats": {
