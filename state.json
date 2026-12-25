@@ -1,17 +1,1 @@
-{
-  "equity": 1000.0,
-  "position": null,
-  "last_ts": 1798181100,
-  "cooldown_until_ts": 0,
-  "day": "2026-12-25",
-  "day_start_equity": 1000.0,
-  "day_losses": 0,
-  "stats": {
-    "trades": 0,
-    "wins": 0,
-    "net_pnl": 0.0,
-    "sum_r": 0.0
-  },
-  "last_summary_day": "2026-12-25",
-  "last_error_day": null
-}
+{}
