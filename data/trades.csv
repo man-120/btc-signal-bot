@@ -1,1 +1,2 @@
 open_ts,close_ts,side,entry,qty,pnl,r,exit_kind,held
+1798597800,1798606800,short,48073.18344,0.038089,5.489515,0.548952,breakeven_stop,10
